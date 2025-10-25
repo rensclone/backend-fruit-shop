@@ -1,34 +1,32 @@
-const express = require('express');
-const path = require('path');
-const fs = require('fs');
-const multer = require('multer');
-const auth = require('../middleware/auth');
+import express from 'express';
+import multer from 'multer';
+import path from 'path';
 
 const router = express.Router();
 
-// Pastikan folder uploads ada
-const uploadDir = path.resolve(__dirname, '..', '..', 'uploads');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-
-// Konfigurasi multer
+// Konfigurasi storage multer
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadDir),
-  filename: (_req, file, cb) => {
-    const safe = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
-    const unique = Date.now() + '-' + safe;
-    cb(null, unique);
+  destination: function (req, file, cb) {
+    const uploadPath = path.join(process.cwd(), 'uploads');
+    cb(null, uploadPath);
+  },
+  filename: function (req, file, cb) {
+    const uniqueName = Date.now() + '-' + file.originalname;
+    cb(null, uniqueName);
   },
 });
-const fileFilter = (_req, file, cb) => {
-  const ok = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.mimetype);
-  cb(ok ? null : new Error('Only image files are allowed'), ok);
-};
-const upload = multer({ storage, fileFilter, limits: { fileSize: 5 * 1024 * 1024 } });
 
-// POST /api/upload  (admin only)
-router.post('/', auth, upload.single('image'), (req, res) => {
+const upload = multer({ storage });
+
+// Endpoint upload
+router.post('/', upload.single('image'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ message: 'No file uploaded' });
+  }
+
   const url = `/uploads/${req.file.filename}`;
+  console.log('✅ File uploaded:', req.file.path);
   res.status(201).json({ url });
 });
 
-module.exports = router;
+export default router;

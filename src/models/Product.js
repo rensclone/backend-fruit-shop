@@ -1,20 +1,22 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const VariantSchema = new mongoose.Schema({
   weight: { type: Number, required: true },  // gram
-  price:  { type: Number, required: true },  // dalam satuan mata uang
+  price:  { type: Number, required: true },  // mata uang
 });
 
 const ProductSchema = new mongoose.Schema({
   name:        { type: String, required: true, unique: true },
   images:      [String],                     // URL gambar
-  variants:    [VariantSchema],              // embed varian
+  variants:    [VariantSchema],              // varian produk
   stock:       { type: Number, default: 0 },
   description: { type: String },
 }, {
-  timestamps: true
+  timestamps: true,
 });
 
-ProductSchema.index({ name: 1 });             // index untuk pencarian nama
+ProductSchema.index({ name: 1 });
 
-module.exports = mongoose.model('Product', ProductSchema);
+const Product = mongoose.model('Product', ProductSchema);
+
+export default Product;

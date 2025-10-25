@@ -1,8 +1,9 @@
-const express = require('express');
-const jwt = require('jsonwebtoken');
-const bcrypt = require('bcryptjs');
-const AdminSetting = require('../models/AdminSetting');
-const auth = require('../middleware/auth');
+import express from 'express';
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
+import AdminSetting from '../models/AdminSetting.js';
+import auth from '../middleware/auth.js';
+
 const router = express.Router();
 
 async function ensureDefaultPassword() {
@@ -46,4 +47,4 @@ router.post('/change-password', auth, async (req, res) => {
   res.json({ ok: true });
 });
 
-module.exports = router;
+export default router;

@@ -1,9 +1,11 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const AdminSettingSchema = new mongoose.Schema({
-	_id: { type: String, default: 'admin' },
-	passwordHash: { type: String, required: true },
-	updatedAt: { type: Date, default: Date.now }
+  _id: { type: String, default: 'admin' },
+  passwordHash: { type: String, required: true },
+  updatedAt: { type: Date, default: Date.now },
 }, { collection: 'settings' });
 
-module.exports = mongoose.model('AdminSetting', AdminSettingSchema);
+const AdminSetting = mongoose.model('AdminSetting', AdminSettingSchema);
+
+export default AdminSetting;

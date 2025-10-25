@@ -1,22 +1,49 @@
-require('dotenv').config();
-const express   = require('express');
-const cors = require('cors');
-const connectDB = require('./config/db');
-const authRoute = require('./routes/auth');
-const auth = require('./middleware/auth');
-const path = require('path');
+// backend/app.js
+import dns from 'dns';
+dns.setDefaultResultOrder('ipv4first');
+
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import path from 'path';
+
+import authRoutes from './routes/auth.js';
+import productRoutes from './routes/products.js';
+import orderRoutes from './routes/orders.js';
+import uploadRoutes from './routes/upload.js';
+
+dotenv.config();
 
 const app = express();
-connectDB();
+const PORT = process.env.PORT || 5000;
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-app.use('/api/auth', authRoute);
-app.use('/api/products', require('./routes/products'));
-app.use('/api/orders',   require('./routes/orders'));
-app.use('./uploads', express.static(path.resolve(__dirname, '..', 'uploads')));
-app.use('/api/upload', require('./routes/upload'));
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/upload', uploadRoutes);
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+// ✅ Static folder untuk serve file dari /uploads
+const __dirname = path.resolve();
+const uploadsPath = path.join(__dirname, 'uploads');
+console.log('📂 Serving static files from:', uploadsPath);
+app.use('/uploads', express.static(uploadsPath));
+
+// MongoDB connect
+mongoose
+  .connect(process.env.MONGO_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  })
+  .then(() => {
+    console.log('✅ MongoDB connected');
+    app.listen(PORT, () =>
+      console.log(`🚀 Server running at http://localhost:${PORT}`)
+    );
+  })
+  .catch((err) => console.error('❌ MongoDB connection error:', err));
